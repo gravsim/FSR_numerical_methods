@@ -1,25 +1,29 @@
 import numpy as np
 from matplotlib import pyplot as plt
 
-def f(t, y):
-    return y ** 2
+init0 = np.array([0.0, 0.0])
+init1 = np.array([1.0, 0.0])
 
-y0 = 1
+alpha = 5.5
+beta = 5
+g = 9.81
+
 a = 0
-b = 0.9
-n = 100
-h = (b - a) / n
+b = 1
 
-alpha1 = 1
-beta1 = 3 / 2
-beta2 = -1 / 2
+N = 1001
+t_arr = np.linspace(a, b, N)
+h = (b - a) / (N - 1)
 
-y = [y0, y0 + h]
-t = np.linspace(a, b, n)
-for i in range(2, n):
-    y.append(alpha1 * y[-1] + beta1 * h * f(t[i], y[-1]) + beta2 * h * f(t[i - 1], y[-2]))
+A = np.diag(np.ones(N - 3) * (1 / (h ** 2) + alpha / (2 * h)), 1)
+A += np.diag(np.ones(N - 2) * (-2 / (h ** 2)), 0)
+A += np.diag(np.ones(N - 3) * (1 / (h ** 2) - alpha / (2 * h)), -1)
 
-plt.plot(t, y, '--', label="Численное")
-plt.plot(t, 1 / (1 - t), '-', label="Аналитическое")
-plt.legend()
+B = np.ones(N - 2) * -g
+Y = np.linalg.solve(A, B)
+B1 = beta * Y
+B1[-1] = B[-1] - (1 / (h ** 2) + alpha / (2 * h))
+X = np.linalg.solve(A, B1)
+
+plt.plot(X, Y)
 plt.show()

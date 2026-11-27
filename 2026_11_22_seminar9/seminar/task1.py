@@ -2,20 +2,31 @@ import numpy as np
 from matplotlib import pyplot as plt
 from scipy.integrate import solve_ivp
 
-def dy_dt(t, y):
-    return y ** 2 - y ** 3
+alpha = 0.1
+g = 9.810665
 
-a = 0
-d = 1e-5
-b = 2 / d
-init = np.array([d])
+t = 0
+T = 12
 
-methods = ["RK23", "RK45", "DOP853", "BDF", "LSODA"]
-t_arr = np.linspace(a, b, int(b) + 1)
+y0 = 1e3
+y_T = 0
 
-for meth in methods:
-    tmp = solve_ivp(dy_dt, [a, b], init, method = meth, t_eval=t_arr)
-    print(tmp.nfev)
-    plt.plot(t_arr, tmp.y[0], label=meth)
-plt.legend()
+N = 100
+points = np.linspace(t, T, N)
+
+
+def df_u(t, y):
+    return np.array([y[1], -alpha * y[-1] - g])
+
+
+def df_v(t, y):
+    return np.array([y[1], -alpha * y[-1]])
+
+
+sol_u = solve_ivp(df_u, [t, T], [y0, 0], t_eval=points)
+sol_v = solve_ivp(df_v, [t, T], [0, 1], t_eval=points)
+
+s = (y_T - sol_u.y[0][-1]) / sol_v.y[0][-1]
+sol_v = solve_ivp(df_u, [t, T], [y0, s], t_eval=points)
+plt.plot(points, sol_v.y[0])
 plt.show()
