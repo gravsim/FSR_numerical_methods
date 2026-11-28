@@ -1,8 +1,12 @@
 import numpy as np
 from matplotlib import pyplot as plt
 
-init0 = np.array([0.0, 0.0])
-init1 = np.array([1.0, 0.0])
+L = 1
+
+x_0 = 0
+y_0 = 0
+x_T = L
+y_T = 0
 
 alpha = 5.5
 beta = 5
@@ -15,15 +19,25 @@ N = 1001
 t_arr = np.linspace(a, b, N)
 h = (b - a) / (N - 1)
 
-A = np.diag(np.ones(N - 3) * (1 / (h ** 2) + alpha / (2 * h)), 1)
-A += np.diag(np.ones(N - 2) * (-2 / (h ** 2)), 0)
-A += np.diag(np.ones(N - 3) * (1 / (h ** 2) - alpha / (2 * h)), -1)
+up = 1 / (h ** 2) + alpha / (2 * h)
+middle = -2 / (h ** 2)
+down = 1 / (h ** 2) - alpha / (2 * h)
 
-B = np.ones(N - 2) * -g
-Y = np.linalg.solve(A, B)
-B1 = beta * Y
-B1[-1] = B[-1] - (1 / (h ** 2) + alpha / (2 * h))
-X = np.linalg.solve(A, B1)
+
+A = np.diag(np.ones(N - 3), 1) * up
+A += np.diag(np.ones(N - 2), 0) * middle
+A += np.diag(np.ones(N - 3), -1) * down
+
+B_y = np.ones(N - 2) * -g
+B_y[0] -= down * y_0
+B_y[-1] -= up * y_T
+Y = np.linalg.solve(A, B_y)
+
+B_x = beta * Y
+
+B_x[0] -= down * x_0
+B_x[-1] -= up * x_T
+X = np.linalg.solve(A, B_x)
 
 plt.plot(X, Y)
 plt.show()

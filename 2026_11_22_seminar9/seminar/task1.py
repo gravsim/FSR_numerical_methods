@@ -16,11 +16,11 @@ points = np.linspace(t, T, N)
 
 
 def df_u(t, y):
-    return np.array([y[1], -alpha * y[-1] - g])
+    return np.array([y[1], -alpha * y[1] - g])
 
 
 def df_v(t, y):
-    return np.array([y[1], -alpha * y[-1]])
+    return np.array([y[1], -alpha * y[1]])
 
 
 sol_u = solve_ivp(df_u, [t, T], [y0, 0], t_eval=points)
