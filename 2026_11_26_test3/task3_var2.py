@@ -8,7 +8,7 @@ T = 1
 y_0 = 2
 y_T = 1
 
-N = 1001
+N = 4
 h = (T - t) / (N - 1)
 t_arr = np.linspace(t, T, N)
 
